@@ -61,10 +61,10 @@ public class Soundbar implements Closeable {
     private JSONObject read() throws Exception {
         int h;
         while ((h = in.read()) != 0x10) {
-            if (h < 0) throw new EOFException("Soundbar hat die Verbindung geschlossen");
+            if (h < 0) throw new EOFException("Soundbar closed the connection");
         }
         int len = in.readInt();
-        if (len <= 0 || len > 1 << 20) throw new IOException("Ungültige Länge " + len);
+        if (len <= 0 || len > 1 << 20) throw new IOException("Invalid length " + len);
         byte[] d = new byte[len];
         in.readFully(d);
         if (len % 16 != 0) return new JSONObject();

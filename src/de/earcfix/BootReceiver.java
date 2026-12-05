@@ -9,7 +9,7 @@ public class BootReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent intent) {
         String ip = ctx.getSharedPreferences(FixService.PREFS, Context.MODE_PRIVATE).getString("ip", "");
         if (ip.trim().isEmpty()) return;
-        FixService.log("Start nach " + intent.getAction());
+        FixService.log("Started after " + intent.getAction());
         FixService.start(ctx, Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction()));
     }
 }

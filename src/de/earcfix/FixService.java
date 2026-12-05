@@ -46,7 +46,7 @@ public class FixService extends Service {
 
     public static synchronized void log(String s) {
         Log.i(TAG, s);
-        String t = new SimpleDateFormat("HH:mm:ss", Locale.GERMANY).format(new Date());
+        String t = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date());
         LOG.addFirst(t + "  " + s);
         while (LOG.size() > 40) LOG.removeLast();
     }
@@ -54,7 +54,7 @@ public class FixService extends Service {
     public static synchronized String logText() {
         StringBuilder b = new StringBuilder();
         for (String s : LOG) b.append(s).append('\n');
-        return b.length() == 0 ? "(noch keine Einträge)" : b.toString();
+        return b.length() == 0 ? "(no entries yet)" : b.toString();
     }
 
     /** Starts the service (as a foreground service on Android 8+). */
@@ -68,7 +68,7 @@ public class FixService extends Service {
                 ctx.startService(i);
             }
         } catch (Exception e) {
-            log("Dienst konnte nicht starten: " + e);
+            log("Could not start service: " + e);
         }
     }
 
@@ -79,19 +79,19 @@ public class FixService extends Service {
         screenReceiver = new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent intent) {
-                log("TV eingeschaltet");
+                log("TV turned on");
                 runFix();
             }
         };
         registerReceiver(screenReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
-        log("Dienst läuft");
+        log("Service running");
     }
 
     @SuppressWarnings("deprecation")
     private Notification buildNotification() {
         Notification.Builder b = new Notification.Builder(this)
-                .setContentTitle("eARC Fix aktiv")
-                .setContentText("Hält die Soundbar auf eARC")
+                .setContentTitle("eARC Fix active")
+                .setContentText("Keeps the soundbar on eARC")
                 .setSmallIcon(R.drawable.icon)
                 .setOngoing(true);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -103,7 +103,7 @@ public class FixService extends Service {
                 NotificationManager.class.getMethod("createNotificationChannel", chCls).invoke(nm, ch);
                 Notification.Builder.class.getMethod("setChannelId", String.class).invoke(b, CHANNEL);
             } catch (Exception e) {
-                log("Benachrichtigungskanal: " + e);
+                log("Notification channel: " + e);
             }
         }
         return b.build();
@@ -133,7 +133,7 @@ public class FixService extends Service {
         int windowSec = p.getInt("window", 45);
         java.util.Set<Integer> bad = parseSet(p.getString("bad", DEFAULT_BAD));
         if (ip.isEmpty()) {
-            log("Keine IP eingestellt");
+            log("No IP address set");
             return;
         }
         long end = System.currentTimeMillis() + windowSec * 1000L;
@@ -147,17 +147,17 @@ public class FixService extends Service {
                     if (sb == null) sb = new Soundbar(ip);
                     int cur = sb.getFunc();
                     if (cur != lastSeen) {
-                        log("Soundbar-Eingang: " + (cur < 0 ? "keine Antwort" : String.valueOf(cur)));
+                        log("Soundbar input: " + (cur < 0 ? "no response" : String.valueOf(cur)));
                         lastSeen = cur;
                     }
                     if (cur >= 0 && bad.contains(cur)) {
                         if (switches >= MAX_SWITCHES) {
-                            log("Max. " + MAX_SWITCHES + " Versuche erreicht, gebe auf");
+                            log("Reached max. " + MAX_SWITCHES + " attempts, giving up");
                             break;
                         }
                         sb.setFunc(target);
                         switches++;
-                        log("Eingang " + cur + " -> umgeschaltet auf " + target);
+                        log("Input " + cur + " -> switched to " + target);
                         lastSeen = -2;
                         Thread.sleep(8000); // give the soundbar time to switch
                         continue;
@@ -165,7 +165,7 @@ public class FixService extends Service {
                 } catch (InterruptedException e) {
                     throw e;
                 } catch (Exception e) {
-                    String msg = "Nicht erreichbar: " + e.getClass().getSimpleName();
+                    String msg = "Unreachable: " + e.getClass().getSimpleName();
                     if (lastSeen != -3) log(msg);
                     lastSeen = -3;
                     if (sb != null) sb.close();
@@ -173,7 +173,7 @@ public class FixService extends Service {
                 }
                 Thread.sleep(3000);
             }
-            log("Überwachung beendet");
+            log("Monitoring finished");
         } catch (InterruptedException e) {
             // a newer check took over
         } finally {

@@ -39,18 +39,18 @@ public class MainActivity extends Activity {
         title.setTextSize(26);
         root.addView(title);
 
-        ip = field(root, "IP-Adresse der Soundbar", p.getString("ip", ""), InputType.TYPE_CLASS_TEXT);
-        func = field(root, "Ziel-Eingang (15 = Optical/HDMI ARC)", String.valueOf(p.getInt("func", 15)),
+        ip = field(root, "Soundbar IP address", p.getString("ip", ""), InputType.TYPE_CLASS_TEXT);
+        func = field(root, "Target input (15 = Optical/HDMI ARC)", String.valueOf(p.getInt("func", 15)),
                 InputType.TYPE_CLASS_NUMBER);
-        bad = field(root, "Nur umschalten, wenn Eingang = (6 = HDMI 1, 10 = HDMI 2, 11 = HDMI 3)",
+        bad = field(root, "Only switch when input is (6 = HDMI 1, 10 = HDMI 2, 11 = HDMI 3)",
                 p.getString("bad", FixService.DEFAULT_BAD), InputType.TYPE_CLASS_TEXT);
-        window = field(root, "Überwachen nach dem Einschalten (Sekunden)", String.valueOf(p.getInt("window", 45)),
+        window = field(root, "Monitor after power-on (seconds)", String.valueOf(p.getInt("window", 45)),
                 InputType.TYPE_CLASS_NUMBER);
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         Button save = new Button(this);
-        save.setText("Speichern & starten");
+        save.setText("Save & start");
         save.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -60,16 +60,16 @@ public class MainActivity extends Activity {
                         .putInt("window", parse(window, 45))
                         .putString("bad", bad.getText().toString().trim())
                         .apply();
-                FixService.log("Einstellungen gespeichert");
+                FixService.log("Settings saved");
                 FixService.start(MainActivity.this, false);
             }
         });
         Button test = new Button(this);
-        test.setText("Jetzt prüfen");
+        test.setText("Check now");
         test.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                FixService.log("Manuelle Prüfung");
+                FixService.log("Manual check");
                 FixService.start(MainActivity.this, true);
             }
         });
@@ -78,7 +78,7 @@ public class MainActivity extends Activity {
         root.addView(row);
 
         TextView logTitle = new TextView(this);
-        logTitle.setText("\nProtokoll:");
+        logTitle.setText("\nLog:");
         root.addView(logTitle);
         logView = new TextView(this);
         logView.setTextSize(14);

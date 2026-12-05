@@ -1,36 +1,40 @@
 # eARC Fix
 
-Kleine Android-TV-App, die eine LG-Soundbar (getestet: S95QR) nach dem Einschalten des
-Fernsehers automatisch zurück auf **Optical/HDMI ARC (eARC)** schaltet, wenn sie
-fälschlicherweise auf einem HDMI-Eingang startet. Getestet mit TCL 75Q7D Pro (Google TV).
+A small Android TV app that automatically switches an LG soundbar (tested: S95QR) back to
+**Optical/HDMI ARC (eARC)** after the TV is turned on, if the soundbar wrongly starts up on an
+HDMI input. Tested with a TCL 75Q7D Pro (Google TV).
 
-## Warum
+## Why
 
-Der TCL-Fernseher schickt beim Einschalten per HDMI-CEC offenbar ein falsches Signal, sodass die
-LG-Soundbar auf HDMI 1 statt auf eARC startet. HDMI-CEC ist auf dem TCL für Apps und die
-ADB-Shell gesperrt. Die App umgeht das, indem sie die Soundbar **über WLAN** steuert, über
-dasselbe Protokoll wie die LG-App (Port 9741, siehe
-[temescal](https://pypi.org/project/temescal/)).
+When the TCL TV turns on, it apparently sends the wrong HDMI-CEC signal, so the LG soundbar
+starts on HDMI 1 instead of eARC. On the TCL, HDMI-CEC is locked for apps and for the ADB shell.
+The app works around this by controlling the soundbar **over Wi-Fi**, using the same protocol
+as the LG app (port 9741, see [temescal](https://pypi.org/project/temescal/)).
 
-## Funktionsweise
+## How it works
 
-- Ein Vordergrunddienst wartet auf „Bildschirm an“ (TV eingeschaltet) und auf den Systemstart.
-- Danach fragt er 45 Sekunden lang alle 3 Sekunden den Eingang der Soundbar ab.
-- Steht sie auf einem „falschen“ Eingang (Standard: 6, 10, 11 = HDMI 1–3), schaltet er auf den
-  Ziel-Eingang um (Standard: 15 = Optical/HDMI ARC). Pro Einschalten versucht er das höchstens 3-mal.
-- Andere Eingänge (Bluetooth, WLAN usw.) bleiben unangetastet.
+- A foreground service waits for "screen on" (TV turned on) and for system boot.
+- It then checks the soundbar's current input every 3 seconds for 45 seconds.
+- If the soundbar is on a "wrong" input (default: 6, 10, 11 = HDMI 1–3), the service switches it
+  to the target input (default: 15 = Optical/HDMI ARC). It tries at most 3 times per power-on.
+- Other inputs (Bluetooth, Wi-Fi, etc.) are left alone.
 
-## Einrichtung
+## Setup
 
-1. Die Soundbar ins WLAN bringen und ihr im Router eine feste IP geben.
+1. Connect the soundbar to Wi-Fi and give it a fixed IP address in your router.
 2. `adb install -r eARC-Fix.apk`
-3. Die App auf dem TV öffnen, die IP eintragen und „Speichern & starten“ drücken.
-4. „Jetzt prüfen“ testet die Umschaltung sofort.
+3. Open the app on the TV, enter the IP and press **Save & start**.
+4. **Check now** tests the switching right away.
 
-## Bauen
+## Building
 
-Ohne Gradle, mit den Debian/Ubuntu-Paketen (siehe `build.sh`). Einmalig einen Signaturschlüssel
-anlegen:
+No Gradle needed, just the Debian/Ubuntu packages (see `build.sh`):
+
+```
+sudo apt install android-sdk-platform-23 aapt dalvik-exchange apksigner zipalign default-jdk
+```
+
+Create a signing key once:
 
 ```
 keytool -genkeypair -keystore key.jks -storepass earcfix -keypass earcfix \
@@ -38,12 +42,12 @@ keytool -genkeypair -keystore key.jks -storepass earcfix -keypass earcfix \
 ./build.sh
 ```
 
-Updates lassen sich nur mit demselben Schlüssel über eine installierte Version installieren.
-`key.jks` gehört deshalb nicht ins Repository (siehe `.gitignore`).
+An update can only be installed over an existing install if it is signed with the same key.
+That's why `key.jks` is kept out of the repository (see `.gitignore`).
 
-## Dateien
+## Files
 
-- `src/de/earcfix/Soundbar.java`: Client für das LG-Netzwerkprotokoll (AES-CBC, JSON)
-- `src/de/earcfix/FixService.java`: Hintergrunddienst und Umschaltlogik
-- `src/de/earcfix/BootReceiver.java`: Start beim Hochfahren
-- `src/de/earcfix/MainActivity.java`: Einstellungen und Protokoll
+- `src/de/earcfix/Soundbar.java`: client for the LG network protocol (AES-CBC, JSON)
+- `src/de/earcfix/FixService.java`: background service and switching logic
+- `src/de/earcfix/BootReceiver.java`: starts the service on boot
+- `src/de/earcfix/MainActivity.java`: settings and log
